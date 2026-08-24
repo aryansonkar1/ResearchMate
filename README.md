@@ -17,22 +17,17 @@ Upload multiple research papers, ask questions across them, and get cited, contr
 
 ## Architecture
 
-  +---+---+
-      |
-      v
- Evidence Selection (dedupe, top-k)
-      |
-      v
- Claim Extraction (per paper)
-      |
-      v
- Contradiction Detection (cross-paper)
-      |
-      v
- LLM Answer Generation (with citations)
-      |
-      v
- Answer + Citations + Contradictions -> Streamlit UI
+```mermaid
+graph TD
+    UserQuery[User Query] --> Retrieval[Hybrid Retrieval (FAISS + BM25)]
+    Retrieval --> Rerank[Cross-Encoder Reranking]
+    Rerank --> Sufficiency{Evidence Sufficient?}
+    Sufficiency -- No --> Expand[Query Expansion]
+    Expand --> Retrieval
+    Sufficiency -- Yes --> Extraction[Claim Extraction (per paper)]
+    Extraction --> Contradiction[Contradiction Detection]
+    Contradiction --> Generation[LLM Answer Generation]
+    Generation --> UI[Answer + Citations + Contradictions -> Streamlit UI]
 ```
 
 ## Project layout
