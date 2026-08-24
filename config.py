@@ -9,7 +9,8 @@ import os
 from dataclasses import dataclass, field
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
+# Force Streamlit to rebuild cache
 
 
 def _env_float(name: str, default: float) -> float:
@@ -30,7 +31,7 @@ def _env_int(name: str, default: int) -> int:
 class Settings:
     # --- LLM (Groq) ---
     groq_api_key: str = field(default_factory=lambda: os.getenv("GROQ_API_KEY", ""))
-    llm_model: str = field(default_factory=lambda: os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"))
+    llm_model: str = field(default_factory=lambda: os.getenv("GROQ_MODEL", "llama3-8b-8192"))
     llm_max_tokens: int = _env_int("LLM_MAX_TOKENS", 1500)
 
     # --- Embedding / reranking models (downloaded from HuggingFace at runtime) ---
@@ -55,6 +56,7 @@ class Settings:
     final_evidence_k: int = _env_int("FINAL_EVIDENCE_K", 6)
 
     # --- Evidence sufficiency / query expansion ---
+    min_evidence_score: float = _env_float("MIN_EVIDENCE_SCORE", -2.0)
     sufficiency_score_floor: float = _env_float("SUFFICIENCY_SCORE_FLOOR", 0.15)
     max_query_expansions: int = _env_int("MAX_QUERY_EXPANSIONS", 3)
     max_retrieval_rounds: int = _env_int("MAX_RETRIEVAL_ROUNDS", 2)

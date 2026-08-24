@@ -23,11 +23,12 @@ class ScoredChunk:
 
 
 def hybrid_search(index: IndexManager, query: str, paper_filter: Optional[List[str]] = None) -> List[ScoredChunk]:
-    """Dense (FAISS) + sparse (BM25) retrieval combined via Reciprocal Rank
+    """Dense (FAISS via BGE) + sparse (BM25 raw query) retrieval combined via Reciprocal Rank
     Fusion: score(d) = sum(1 / (k + rank_i(d))) over each retriever that
     surfaced d. This is robust to the very different score scales of cosine
     similarity vs BM25."""
-    query_vec = EmbeddingModel.encode([query])[0]
+    
+    query_vec = EmbeddingModel.encode_query(query)
     dense_hits = index.faiss_index.search(query_vec, settings.dense_top_k)
     sparse_hits = index.bm25_index.search(query, settings.sparse_top_k)
 

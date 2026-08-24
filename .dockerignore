@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.pytest_cache/
+.DS_Store
+.git/
+.idea/
+.vscode/
+
+# We ignore the local data folder so large PDFs or indexes aren't baked into the image.
+# We will use Docker Volumes to persist data instead.
+data/uploads/
+data/index/

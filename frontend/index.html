@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ResearchMate - Advanced Research Paper RAG Pipeline powered by FastAPI and Groq">
+    <title>ResearchMate | Advanced AI RAG</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app" class="app-layout">
+        <!-- Minimal Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">
+                    <span class="logo-icon">📚</span>
+                    ResearchMate
+                </h1>
+                <p class="tagline">Advanced Paper RAG</p>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="section upload-section">
+                    <h3>Upload Resources</h3>
+                    <div class="file-drop-area">
+                        <input type="file" id="pdf-upload" multiple accept=".pdf" />
+                        <span class="btn-text">Select PDFs</span>
+                    </div>
+                    <button id="upload-btn" class="primary-btn">Index Papers</button>
+                    <div id="upload-status" class="status-msg"></div>
+                </div>
+
+                <div class="section papers-section">
+                    <h3>Indexed Repository</h3>
+                    <ul id="papers-list" class="papers-list">
+                        <!-- Indexed papers dynamically injected here -->
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Conversational Interface -->
+        <main class="chat-wrapper">
+            <div id="chat-history" class="chat-history">
+                <div class="empty-state">
+                    <h2>Uncover insights across your papers.</h2>
+                    <p>Load up your PDFs and ask cross-cutting research questions.</p>
+                </div>
+            </div>
+
+            <!-- Intelligent Input Area -->
+            <div class="chat-input-container">
+                <div class="input-glass">
+                    <input type="text" id="chat-input" placeholder="E.g., How do these papers evaluate performance?" autocomplete="off"/>
+                    <button id="send-btn" class="send-btn" aria-label="Send query">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div id="loading-indicator" class="loading-indicator hidden">
+                    <div class="spinner"></div>
+                    <span>Synthesizing evidence...</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

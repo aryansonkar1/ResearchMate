@@ -1,64 +1,22 @@
 # ResearchMate — Advanced Research Paper RAG
 
-Upload multiple research papers, ask questions across them, and get
-cited, contradiction-aware answers. Built as a hybrid (dense + sparse)
-retrieval-augmented generation pipeline with a self-correcting retrieval
-loop and cross-paper contradiction detection.
+Upload multiple research papers, ask questions across them, and get cited, contradiction‑aware answers. Built as a hybrid (dense + sparse) retrieval‑augmented generation pipeline with a self‑correcting retrieval loop and cross‑paper contradiction detection.
 
 ## Features
 
 - Upload multiple PDFs and index them in one batch
-- Section-aware chunking (Abstract / Methods / Results / ... detected via
-  font-size heuristics, not blind character splitting)
-- Hybrid retrieval: FAISS dense search + BM25 sparse search, fused with
-  Reciprocal Rank Fusion
-- Cross-encoder reranking for precision
-- LLM-judged evidence sufficiency — if the first retrieval round isn't
-  enough, the system automatically expands the query and retrieves again
+- Section‑aware chunking (Abstract / Methods / Results / … detected via font‑size heuristics, not blind character splitting)
+- Hybrid retrieval: FAISS dense search + BM25 sparse search, fused with Reciprocal Rank Fusion
+- Cross‑encoder reranking for precision
+- LLM‑judged evidence sufficiency — if the first retrieval round isn’t enough, the system automatically expands the query and retrieves again
 - Claim extraction per source paper
 - Contradiction detection between papers
 - Final answer generation with inline citations back to paper/section/page
 - Full retrieval trace shown in the UI for transparency
+- Integrated telemetry dashboard (TTFT, total generation time, token usage) in Streamlit UI
 
 ## Architecture
 
-```
-Research Papers
-      |
-      v
- PDF Parsing (PyMuPDF, font-size heading detection)
-      |
-      v
- Structure + Metadata (sections, pages, paper title)
-      |
-      v
- Section-aware Chunking (sliding window, overlap)
-      |
-      v
- Embeddings (sentence-transformers)
-      |
-   +--+--+
-   |     |
- FAISS  BM25
- Dense  Keyword
-   |     |
-   +--+--+
-      |
-      v
- Hybrid Search (Reciprocal Rank Fusion)
-      |
-      v
- Cross-Encoder Reranker
-      |
-      v
- Evidence Sufficiency Evaluation (LLM judge)
-      |
-  +---+---+
-  |       |
-Sufficient  Insufficient
-  |       |
-  |    Query Expansion -> Re-retrieval -> Reranker -> merge evidence
-  |       |
   +---+---+
       |
       v

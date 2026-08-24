@@ -32,15 +32,25 @@ class EmbeddingModel:
     def get(cls):
         if cls._model is None:
             from sentence_transformers import SentenceTransformer
-
             cls._model = SentenceTransformer(settings.embedding_model)
         return cls._model
 
     @classmethod
     def encode(cls, texts: List[str]) -> np.ndarray:
+        """Encode document texts for indexing."""
         model = cls.get()
         vecs = model.encode(texts, convert_to_numpy=True, show_progress_bar=False, normalize_embeddings=True)
         return vecs.astype("float32")
+
+    @classmethod
+    def encode_query(cls, query: str) -> np.ndarray:
+        """Encode a search query — applies BGE instruction prefix when applicable."""
+        model = cls.get()
+        # BGE models need a task instruction prefix on queries (not on documents)
+        is_bge = "bge" in settings.embedding_model.lower()
+        text = f"Represent this sentence for searching relevant passages: {query}" if is_bge else query
+        vecs = model.encode([text], convert_to_numpy=True, show_progress_bar=False, normalize_embeddings=True)
+        return vecs[0].astype("float32")
 
 
 class FaissIndex:
@@ -180,6 +190,13 @@ class IndexManager:
         self.bm25_index = BM25Index()
         self.metadata = MetadataStore()
         self._base_path = os.path.join(settings.index_dir, session_id)
+        
+        # Auto-load state if it exists on disk
+        if os.path.exists(self._base_path + ".meta.pkl"):
+            try:
+                self.load()
+            except Exception as e:
+                print(f"Warning: Failed to load existing index from {self._base_path}: {e}")
 
     @property
     def is_empty(self) -> bool:
@@ -199,6 +216,7 @@ class IndexManager:
     def ingest_paper(self, paper, chunks: List[Chunk]):
         self.metadata.add_paper(paper.paper_id, paper.title, paper.filename, paper.num_pages)
         self.ingest_chunks(chunks)
+        self.save()  # Auto-persist to disk so other processes can read it
 
     def save(self):
         self.faiss_index.save(self._base_path)

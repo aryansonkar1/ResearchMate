@@ -117,7 +117,14 @@ class ResearchMateRAG:
             round_n += 1
 
         # 4. Evidence selection
-        final_evidence = dedupe_and_select(all_evidence, settings.final_evidence_k)
+        # Filter out evidence that falls below the quality cutoff
+        good_evidence = [e for e in all_evidence if e.score >= settings.min_evidence_score]
+        
+        # If everything is below the threshold, fall back to the absolute best matching chunk
+        if not good_evidence and all_evidence:
+            good_evidence = [all_evidence[0]]
+
+        final_evidence = dedupe_and_select(good_evidence, settings.final_evidence_k)
         log.append(f"Selected final evidence set: {len(final_evidence)} chunks from "
                     f"{len({e.chunk.paper_id for e in final_evidence})} paper(s).")
         final_chunks = [e.chunk for e in final_evidence]
@@ -133,6 +140,35 @@ class ResearchMateRAG:
         # 7. Answer generation with citations
         result: GeneratedAnswer = generate_answer(query, final_chunks, contradictions)
         log.append("Generated final answer with inline citations." if not result.used_fallback else "LLM unavailable — returned raw evidence fallback.")
+
+        # 8. Strip unused chunks
+        if not result.used_fallback and final_evidence:
+            import re
+            # Find all valid inline citations used by the LLM
+            used_indexes = sorted({int(m) for m in re.findall(r'\[(\d+)\]', result.answer) if 1 <= int(m) <= len(final_evidence)})
+            
+            # If it cited fewer chunks than were provided, strip the unused ones
+            if used_indexes and len(used_indexes) < len(final_evidence):
+                old_to_new = {old: new for new, old in enumerate(used_indexes, 1)}
+                
+                # Rewrite the inline citations in the text to match the new 1-indexed order
+                def replace_citation(match):
+                    old_idx = int(match.group(1))
+                    if old_idx in old_to_new:
+                        return f"[{old_to_new[old_idx]}]"
+                    return match.group(0)
+                    
+                result.answer = re.sub(r'\[(\d+)\]', replace_citation, result.answer)
+                
+                # Filter the lists to only keep actually cited chunks
+                final_evidence = [final_evidence[i-1] for i in used_indexes]
+                result.citations = [result.citations[i-1] for i in used_indexes]
+                
+                # Keep active contradictions only if BOTH papers are still in the final evidence
+                active_papers = {e.chunk.paper_title for e in final_evidence}
+                contradictions = [c for c in contradictions if c.paper_a in active_papers and c.paper_b in active_papers]
+                
+                log.append(f"Stripped unused chunks: kept {len(final_evidence)} cited sources.")
 
         return QueryResult(
             query=query,

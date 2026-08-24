@@ -55,24 +55,39 @@ class LLMClient:
             return None
 
     @classmethod
-    def generate_json(cls, system: str, user: str, max_tokens: Optional[int] = None) -> Optional[dict]:
-        raw = cls.generate(
-            system + "\n\nRespond ONLY with valid JSON, no prose, no markdown fences.",
-            user,
-            max_tokens,
+    def generate_stream(cls, system: str, user: str, max_tokens: Optional[int] = None):
+        client = cls._get_client()
+        resp = client.chat.completions.create(
+            model=settings.llm_model,
+            max_tokens=max_tokens or settings.llm_max_tokens,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            stream=True
         )
-        if raw is None:
-            return None
-        cleaned = re.sub(r"^```(json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+        for chunk in resp:
+            content = chunk.choices[0].delta.content
+            if content:
+                yield content
+
+    @classmethod
+    def generate_json(cls, system: str, user: str, max_tokens: Optional[int] = None) -> Optional[dict]:
         try:
-            return json.loads(cleaned)
-        except json.JSONDecodeError:
-            match = re.search(r"\{.*\}|\[.*\]", cleaned, re.DOTALL)
-            if match:
-                try:
-                    return json.loads(match.group(0))
-                except json.JSONDecodeError:
-                    return None
+            client = cls._get_client()
+            resp = client.chat.completions.create(
+                model=settings.llm_model,
+                max_tokens=max_tokens or settings.llm_max_tokens,
+                response_format={"type": "json_object"},
+                messages=[
+                    {"role": "system", "content": system + "\n\nRespond ONLY with valid JSON."},
+                    {"role": "user", "content": user},
+                ],
+            )
+            raw = resp.choices[0].message.content.strip()
+            return json.loads(raw)
+        except Exception as e:
+            print(f"Groq API Error in generate_json: {e}")
             return None
 
 

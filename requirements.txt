@@ -6,3 +6,5 @@ rank_bm25>=0.2.2
 groq>=0.9
 numpy>=1.26
 python-dotenv>=1.0
+fastapi>=0.100.0
+python-multipart>=0.0.6
