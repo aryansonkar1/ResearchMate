@@ -19,15 +19,15 @@ Upload multiple research papers, ask questions across them, and get cited, contr
 
 ```mermaid
 graph TD
-    UserQuery[User Query] --> Retrieval[Hybrid Retrieval (FAISS + BM25)]
-    Retrieval --> Rerank[Cross-Encoder Reranking]
-    Rerank --> Sufficiency{Evidence Sufficient?}
-    Sufficiency -- No --> Expand[Query Expansion]
+    UserQuery["User Query"] --> Retrieval["Hybrid Retrieval (FAISS + BM25)"]
+    Retrieval --> Rerank["Cross-Encoder Reranking"]
+    Rerank --> Sufficiency{"Evidence Sufficient?"}
+    Sufficiency -- No --> Expand["Query Expansion"]
     Expand --> Retrieval
-    Sufficiency -- Yes --> Extraction[Claim Extraction (per paper)]
-    Extraction --> Contradiction[Contradiction Detection]
-    Contradiction --> Generation[LLM Answer Generation]
-    Generation --> UI[Answer + Citations + Contradictions -> Streamlit UI]
+    Sufficiency -- Yes --> Extraction["Claim Extraction (per paper)"]
+    Extraction --> Contradiction["Contradiction Detection"]
+    Contradiction --> Generation["LLM Answer Generation"]
+    Generation --> UI["Answer + Citations → Streamlit UI"]
 ```
 
 ## Project layout
